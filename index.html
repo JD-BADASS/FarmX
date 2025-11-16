@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>FarmX — Demo</title>
+<style>
+  :root{
+    --bg:#eaf7ec;
+    --glass: rgba(255,255,255,0.65);
+    --card:#ffffff;
+    --accent:#1f8a3a;
+    --accent-2:#2fb24a;
+    --muted:#6b7280;
+    --danger:#e65b4b;
+    --shadow: 0 10px 30px rgba(30,80,30,0.08);
+    --glass-border: rgba(255,255,255,0.6);
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  body{
+    margin:0;
+    background: linear-gradient(180deg,#f5fbf6 0%, #eaf7ec 100%);
+    color:#113; -webkit-font-smoothing:antialiased;
+  }
+
+  /* layout */
+  .container{max-width:1100px;margin:28px auto;padding:18px;display:grid;grid-template-columns:1fr 380px;gap:18px}
+  @media(max-width:980px){ .container{grid-template-columns:1fr;padding:12px} }
+
+  header.app-header{
+    grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;
+    background: linear-gradient(90deg,var(--accent),var(--accent-2));
+    color:#fff;box-shadow:0 12px 40px rgba(30,80,30,0.12);
+  }
+  .brand-title{display:flex;gap:12px;align-items:center}
+  .logo {
+    width:48px;height:48px;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f1fff1);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(204, 8, 8, 0.06)
+  }
+  .logo svg{width:28px;height:28px}
+  .title{font-weight:700;font-size:18px}
+  .subtitle{font-size:13px;opacity:.95}
+
+  .header-actions{display:flex;gap:10px;align-items:center}
+  .btn{background:transparent;border:1px solid rgba(0, 0, 0, 0.18);color:#000000;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+  .btn.ghost{background:rgba(255,255,255,0.06)}
+
+  /* left column */
+  .left-col{display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--glass);backdrop-filter: blur(6px);border-radius:10px;padding:16px;border:1px solid var(--glass-border);box-shadow:var(--shadow)}
+  .sharp-card{border-radius:8px;padding:14px;background:linear-gradient(180deg,#ffffff,#ffffff);box-shadow:0 10px 30px rgba(20,60,20,0.06);border:1px solid #e9f4ea}
+  h2,h3{margin:0 0 10px 0}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* stat grid */
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:640px){ .stats-grid{grid-template-columns:repeat(2,1fr)} }
+  .stat {
+    background:linear-gradient(180deg,#fff,#f6fff8);
+    border-radius:10px;padding:12px;text-align:center;border:1px solid #eef7ee;
+  }
+  .label{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .value{font-size:22px;font-weight:800;color:var(--accent)}
+  .tiny{font-size:12px;color:var(--muted)}
+
+  .bar-bg{height:8px;background:#edf7ee;border-radius:8px;margin-top:8px;overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));width:0%;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+
+  /* plant info area */
+  .plant-row{display:flex;gap:16px;align-items:center;margin-top:14px}
+  .plant-box{width:120px;height:120px;border-radius:10px;background:linear-gradient(180deg,#f7fff8,#f0fff2);display:flex;align-items:flex-end;justify-content:center;padding:10px;border:1px solid #e6f7ea}
+  .leaf-svg{width:64px;height:64px;transform-origin:bottom center;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .info{flex:1}
+  .tip{background:linear-gradient(90deg,#fff8ec,#f4fff1);padding:10px;border-radius:8px;margin-top:10px;color:#184;display:flex;gap:10px;align-items:center;font-weight:600}
+
+  /* right column */
+  .right-col{display:flex;flex-direction:column;gap:14px}
+  .profile{display:flex;align-items:center;gap:12px}
+  .avatar{width:56px;height:56px;border-radius:10px;background:linear-gradient(180deg,#fff,#f1fff1);display:flex;align-items:center;justify-content:center;border:1px solid #eaf7ea}
+  .small{font-size:13px;color:var(--muted)}
+
+  /* reminders UI */
+  .rem-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+  select,input[type=number],input[type=text]{padding:10px;border-radius:8px;border:1px solid #e6efe6;outline:none}
+  .rem-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .rem-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:#fff;border:1px solid #f1fbf1}
+
+  /* nearby list */
+  .nearby .item{padding:8px;border-radius:8px;background:#fff;border:1px solid #f1fbf1;margin-bottom:8px}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.42);display:flex;align-items:center;justify-content:center;z-index:80}
+  .modal{width:380px;background:var(--card);padding:18px;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,0.28)}
+  .modal input{width:100%;padding:10px;border-radius:8px;border:1px solid #e6efe6}
+
+  /* toast */
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#183f24;color:#fff;padding:12px 18px;border-radius:10px;box-shadow:0 8px 30px rgba(24,63,36,0.18);display:none;z-index:90}
+
+  /* responsive tweaks */
+  @media(max-width:480px){
+    .plant-row{flex-direction:column;align-items:flex-start}
+    .container{padding:8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header class="app-header">
+    <div class="brand-title">
+      <div class="logo" aria-hidden>
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 20h18" stroke="#2d7a33" stroke-width="1.6" stroke-linecap="round"/><rect x="2" y="8" width="7" height="6" rx="1.2" fill="#fff" stroke="#2d7a33" stroke-width="1.2"/><path d="M6 5v5M5 6l2-2 2 2" stroke="#2d7a33" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="title">FarmX (Demo)</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn" onclick="openConnect()">Connect Plot</button>
+      <button class="btn ghost" onclick="simulateAlert()">Simulate Alert</button>
+    </div>
+  </header>
+
+  <!-- left column -->
+  <section class="left-col">
+    <div class="card sharp-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">Hello,</div>
+          <h2 id="userNameDisplay">Demo Farmer</h2>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Connected</div>
+          <div id="plotIdDisplay" style="font-weight:800">— Not connected</div>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="label">Temperature</div>
+          <div class="value"><span id="tempVal">--</span>°C</div>
+          <div class="bar-bg"><div id="tempBar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="stat">
+          <div class="label">Humidity</div>
+          <div class="value"><span id="humVal">--</span>%</div>
+          <div class="bar-bg"><div id="humBar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="stat">
+          <div class="label">Soil Moisture</div>
+          <div class="value"><span id="moistVal">--</span>%</div>
+          <div class="bar-bg"><div id="moistBar" class="bar-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="plant-row">
+        <div class="plant-box">
+          <svg class="leaf-svg" id="leaf" viewBox="0 0 64 64">
+            <path d="M32 62c-10-16 4-36 16-42-8 12-6 32-16 42z" fill="#49b24a"/>
+            <path d="M20 40c6-8 20-18 24-18" stroke="#2e7a33" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+
+        <div class="info">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="small">Crop</div>
+              <div id="plantType" style="font-weight:800;font-size:18px">—</div>
+            </div>
+            <div style="text-align:right">
+              <div class="small">Height</div>
+              <div id="plantHeight" style="font-weight:800">— cm</div>
+            </div>
+          </div>
+
+          <div class="tip" id="dailyTipBox">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2v6" stroke="#2d7a33" stroke-width="1.6"/></svg>
+            <div id="dailyTip">No tip yet</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div style="display:flex;gap:12px;align-items:center">
+        <div style="flex:1">
+          <div class="small">Battery</div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div style="flex:1">
+              <div style="height:10px;background:#eef7ee;border-radius:8px;overflow:hidden">
+                <div id="batFill" style="height:100%;width:0%;background:linear-gradient(90deg,#ffd54f,#4caf50);transition:width .8s"></div>
+              </div>
+            </div>
+            <div id="batPct" style="font-weight:800">--%</div>
+          </div>
+        </div>
+        <div>
+          <button class="btn" onclick="setQuickWaterReminder()">Set Water Reminder</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:8px">Reminders</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="remTitle" type="text" placeholder="Reminder title (e.g. Water plant)" style="flex:1;padding:10px;border-radius:8px;border:1px solid #e6efe6">
+        <input id="remValue" type="number" placeholder="Value" style="width:90px;padding:10px;border-radius:8px;border:1px solid #e6efe6">
+        <select id="remUnit" style="padding:10px;border-radius:8px;border:1px solid #e6efe6">
+          <option value="sec">Seconds</option>
+          <option value="min" selected>Minutes</option>
+          <option value="hr">Hours</option>
+        </select>
+        <button class="btn" onclick="addReminder()">Add</button>
+      </div>
+
+      <div class="rem-list" id="remList"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:8px">Nearby Plots</h3>
+      <div class="nearby" id="nearbyList">
+        <div class="item">Plot A — 0.8 km — Tomato</div>
+        <div class="item">Plot B — 1.4 km — Potato</div>
+        <div class="item">Plot C — 2.2 km — Chili</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- right column -->
+  <aside class="right-col">
+    <div class="card">
+      <div class="profile">
+        <div class="avatar">
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none"><circle cx="12" cy="8" r="3.1" stroke="#2d7a33" stroke-width="1.2"/><path d="M4 20c1.6-4.8 6.4-6 8-6s6.4 1.2 8 6" stroke="#2d7a33" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div id="profileName" style="font-weight:800">Demo Farmer</div>
+          <div class="small" id="profileEmail">demo@farmx.app</div>
+        </div>
+      </div>
+
+      <div style="height:12px"></div>
+      <div class="small">Help & Contact</div>
+      <div style="margin-top:8px">
+        <div class="small">WhatsApp: <a href="#" onclick="openHelp()">+91 98765 43210</a></div>
+        <div class="small">Helpline: <a href="#" onclick="openHelp()">1800-123-456</a></div>
+        <div class="small">Instagram: <a href="#" onclick="openHelp()">@farmx_official</a></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:8px">Simulation</h3>
+      <div class="small">Controls for demo mode</div>
+      <div style="height:10px"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="simulateMoistureLow()">Force Water Alert</button>
+        <button class="btn ghost" onclick="simulateBatteryLow()">Force Battery Low</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:8px">Profile Settings</h3>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <input id="editName" class="small" placeholder="Name" style="padding:8px;border-radius:8px;border:1px solid #e6efe6">
+        <input id="editEmail" class="small" placeholder="Email" style="padding:8px;border-radius:8px;border:1px solid #e6efe6">
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" onclick="saveProfile()">Save</button>
+          <button class="btn ghost" onclick="resetProfile()">Reset</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- modal connect -->
+<div id="overlay" class="overlay" style="display:none">
+  <div class="modal">
+    <h3>Connect Plot</h3>
+    <p class="muted">Enter 8-digit plot code (demo accepts any 8 digits)</p>
+    <input id="codeInput" placeholder="12345678" maxlength="8" />
+    <div style="height:12px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="connectFakePlot()">Connect</button>
+      <button class="btn ghost" onclick="closeConnect()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- help modal -->
+<div id="helpModal" class="overlay" style="display:none">
+  <div class="modal">
+    <h3>Help & Contact</h3>
+    <div class="small" style="margin-top:8px">
+      WhatsApp: <b>+91 98765 43210</b><br>
+      Helpline: <b>1800-123-456</b><br>
+      Instagram: <b>@farmx_official</b>
+    </div>
+    <div style="height:12px"></div>
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn ghost" onclick="closeHelp()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ---------------------------
+  Demo state
+----------------------------*/
+let fakePlot = null;
+let reminders = []; // {id, title, dueAt (ms), timerInterval}
+let demoLive = true;
+
+/* ---------------------------
+  Helpers
+----------------------------*/
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(()=> t.style.display = 'none', 3500);
+}
+function formatRemaining(ms){
+  if(ms<=0) return 'Done';
+  let s = Math.floor(ms/1000);
+  const h = Math.floor(s/3600); s%=3600;
+  const m = Math.floor(s/60); s%=60;
+  if(h>0) return `${h}h ${m}m ${s}s`;
+  if(m>0) return `${m}m ${s}s`;
+  return `${s}s`;
+}
+
+/* ---------------------------
+  Fake sensor data
+----------------------------*/
+function createFakePlot(code){
+  return {
+    code,
+    name: 'Demo Plot',
+    plant: ['Tomato','Spinach','Chilli','Mint'][Math.floor(Math.random()*4)],
+    temp: parseFloat((Math.random()*6 + 24).toFixed(1)),
+    humidity: Math.round(Math.random()*25 + 50),
+    moisture: Math.round(Math.random()*50 + 20),
+    height: parseFloat((Math.random()*10 + 12).toFixed(1)),
+    battery: Math.round(Math.random()*55 + 35),
+    dailyTip: ['Water early morning','Use compost weekly','Check leaves for pests','Avoid overwatering'][Math.floor(Math.random()*4)]
+  };
+}
+
+function nudgePlot(){
+  if(!fakePlot || !demoLive) return;
+  fakePlot.temp = +(fakePlot.temp + (Math.random()-0.45)*0.6).toFixed(1);
+  fakePlot.humidity = Math.max(10, Math.min(98, Math.round(fakePlot.humidity + (Math.random()-0.5)*2)));
+  fakePlot.moisture = Math.max(5, Math.min(98, Math.round(fakePlot.moisture + (Math.random()-0.5)*3)));
+  fakePlot.height = Math.max(2, +(fakePlot.height + Math.random()*0.5).toFixed(1));
+  fakePlot.battery = Math.max(2, Math.round(fakePlot.battery - Math.random()*0.2));
+  renderPlot();
+  // alerts
+  if(fakePlot.moisture < 24) notifyUser('Water Needed', 'Soil moisture low. Please water the plot.');
+  if(fakePlot.battery < 10) notifyUser('Battery Low', 'Plot battery critically low.');
+}
+
+/* ---------------------------
+  Render UI
+----------------------------*/
+function renderPlot(){
+  $('plotIdDisplay').textContent = fakePlot ? `${fakePlot.name} (${fakePlot.code})` : '— Not connected';
+  $('tempVal').textContent = fakePlot ? fakePlot.temp : '--';
+  $('humVal').textContent = fakePlot ? fakePlot.humidity : '--';
+  $('moistVal').textContent = fakePlot ? fakePlot.moisture : '--';
+  $('plantType').textContent = fakePlot ? fakePlot.plant : '—';
+  $('plantHeight').textContent = fakePlot ? `${fakePlot.height} cm` : '— cm';
+  $('dailyTip').textContent = fakePlot ? fakePlot.dailyTip : 'No tip yet';
+  // bars
+  if(fakePlot){
+    $('tempBar').style.width = Math.min(100, (fakePlot.temp-5)*3) + '%';
+    $('humBar').style.width = fakePlot.humidity + '%';
+    $('moistBar').style.width = fakePlot.moisture + '%';
+    $('batFill').style.width = fakePlot.battery + '%';
+    $('batPct').textContent = fakePlot.battery + '%';
+    // leaf scale
+    const scale = Math.min(1.6, 0.8 + fakePlot.height/40);
+    $('leaf').style.transform = `scale(${scale})`;
+  } else {
+    $('tempBar').style.width = '0%'; $('humBar').style.width = '0%'; $('moistBar').style.width = '0%';
+    $('batFill').style.width = '0%'; $('batPct').textContent = '--%';
+  }
+}
+
+/* ---------------------------
+  Connect / modal handlers
+----------------------------*/
+function openConnect(){
+  $('overlay').style.display = 'flex';
+  $('codeInput').value = '';
+}
+function closeConnect(){ $('overlay').style.display = 'none'; }
+
+function connectFakePlot(){
+  const code = $('codeInput').value.trim();
+  if(!/^\d{8}$/.test(code)){
+    alert('Enter 8 digit code (demo accepts any 8 digits)');
+    return;
+  }
+  fakePlot = createFakePlot(code);
+  closeConnect();
+  toast('Plot connected: ' + fakePlot.name);
+  renderPlot();
+}
+
+/* ---------------------------
+  Reminders (hr/min/sec)
+----------------------------*/
+function addReminder(){
+  const title = $('remTitle').value.trim() || 'Reminder';
+  const val = Number($('remValue').value);
+  const unit = $('remUnit').value;
+  if(!val || val<=0){ alert('Enter reminder value'); return; }
+  // compute ms
+  let ms = val * 1000;
+  if(unit==='min') ms = val * 60 * 1000;
+  if(unit==='hr') ms = val * 3600 * 1000;
+  const id = Date.now() + Math.floor(Math.random()*1000);
+  const dueAt = Date.now() + ms;
+  const item = { id, title, dueAt, ms, unit, val, createdAt: Date.now() };
+  // add and start timer
+  reminders.push(item);
+  startReminderTimer(item);
+  $('remTitle').value=''; $('remValue').value='';
+  renderReminders();
+  toast('Reminder set: ' + title);
+}
+
+function startReminderTimer(rem){
+  // store interval id
+  rem.timerInterval = setInterval(()=>{
+    const now = Date.now();
+    const remaining = rem.dueAt - now;
+    if(remaining <= 0){
+      clearInterval(rem.timerInterval);
+      notifyUser('Reminder: ' + rem.title, 'Open FarmX for details.');
+      rem.done = true;
+      renderReminders();
+    } else {
+      renderReminders(); // updates countdown
+    }
+  }, 800);
+}
+
+function renderReminders(){
+  const container = $('remList');
+  container.innerHTML = '';
+  if(reminders.length===0){ container.innerHTML = '<div class="small" style="color:var(--muted)">No reminders set</div>'; return; }
+  reminders.forEach(r=>{
+    const remaining = r.done ? 0 : (r.dueAt - Date.now());
+    const html = document.createElement('div');
+    html.className = 'rem-item';
+    html.innerHTML = `<div>
+        <div style="font-weight:700">${r.title}</div>
+        <div class="small" style="color:var(--muted)">${r.val} ${r.unit} • ${r.done ? 'Completed' : formatRemaining(remaining)}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        ${r.done ? '<button class="btn ghost" onclick="clearReminder('+r.id+')">Remove</button>' : '<button class="btn" onclick="cancelReminder('+r.id+')">Cancel</button>'}
+      </div>`;
+    container.appendChild(html);
+  });
+}
+
+function cancelReminder(id){
+  const idx = reminders.findIndex(r=>r.id===id);
+  if(idx===-1) return;
+  clearInterval(reminders[idx].timerInterval);
+  reminders.splice(idx,1);
+  renderReminders();
+  toast('Reminder cancelled');
+}
+function clearReminder(id){
+  const idx = reminders.findIndex(r=>r.id===id);
+  if(idx===-1) return;
+  clearInterval(reminders[idx].timerInterval);
+  reminders.splice(idx,1);
+  renderReminders();
+  toast('Removed');
+}
+
+/* ---------------------------
+  Notifications (in-app toast)
+----------------------------*/
+let lastNotify = 0;
+function notifyUser(title, message){
+  const now = Date.now();
+  // throttle
+  if(now - lastNotify < 4000) return;
+  lastNotify = now;
+  toast(title + ' — ' + message);
+}
+
+/* ---------------------------
+  Demo simulation controls
+----------------------------*/
+function simulateAlert(){ if(!fakePlot){ openConnect(); return; } fakePlot.moisture = 12; renderPlot(); notifyUser('Simulated: Water Needed','Soil moisture low'); }
+function simulateMoistureLow(){ if(!fakePlot){ openConnect(); return; } fakePlot.moisture = 14; renderPlot(); notifyUser('Water Needed','Soil moisture low'); }
+function simulateBatteryLow(){ if(!fakePlot){ openConnect(); return; } fakePlot.battery = 8; renderPlot(); notifyUser('Battery Low','Plot battery low'); }
+
+/* ---------------------------
+  Profile controls
+----------------------------*/
+function saveProfile(){
+  const n = $('editName').value.trim() || 'Demo Farmer';
+  const e = $('editEmail').value.trim() || 'demo@farmx.app';
+  $('profileName').textContent = n; $('profileEmail').textContent = e; $('userNameDisplay').textContent = n;
+  toast('Profile saved');
+}
+function resetProfile(){ $('editName').value=''; $('editEmail').value=''; toast('Cleared'); }
+
+/* ---------------------------
+  Help modal
+----------------------------*/
+function openHelp(){ $('helpModal').style.display='flex'; }
+function closeHelp(){ $('helpModal').style.display='none'; }
+
+/* ---------------------------
+  Quick water reminder (30 min)
+----------------------------*/
+function setQuickWaterReminder(){
+  $('remTitle').value = 'Water the plant';
+  $('remValue').value = 30;
+  $('remUnit').value = 'min';
+  addReminder();
+}
+
+/* ---------------------------
+  Init
+----------------------------*/
+(function init(){
+  // initial render
+  renderPlot();
+  renderReminders();
+  // simulate updates
+  setInterval(nudgePlot, 3000);
+})();
+</script>
+
+</body>
+</html>
